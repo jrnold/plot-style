@@ -62,6 +62,31 @@ def test_gridlines_and_context_stay_quiet(mode):
     )  # context grey is deliberately low; needs labels
 
 
+@pytest.mark.parametrize("mode", ["light", "dark"])
+def test_panel_fill_is_faint_and_keeps_contrast(mode):
+    c = COL[mode]
+    fill = c["panel_fill"]
+    assert 1.07 <= contrast(fill, c["paper"]) < 1.2  # visible, but quieter than a gridline
+    assert contrast(c["gridline"], fill) >= 1.2  # gridlines still show on it
+    assert contrast(c["panel_reference_line"], fill) >= 3
+    for key in ("ink", "ink_secondary"):
+        assert contrast(c[key], fill) >= 4.5, key
+    for cat in CATS[:3]:
+        assert contrast(cat["mark_safe" if mode == "light" else "dark"], fill) >= 3, cat["name"]
+
+
+def test_panel_backgrounds_are_opt_in():
+    files = bt.build({**TOKENS, "_sources": ["plugin"]})
+    for mode in ("light", "dark"):
+        paper, fill = (COL[mode][k].lstrip("#") for k in ("paper", "panel_fill"))
+        assert f"axes.facecolor: {paper}" in files[f"plot-style-{mode}.mplstyle"]
+        assert f"axes.facecolor: {fill}" in files[f"plot-style-panels-{mode}.mplstyle"]
+        cfg = json.loads(files[f"vegalite-{mode}.json"])["config"]
+        assert "fill" not in cfg["view"]
+        assert cfg["style"]["panel-null"]["color"] == COL[mode]["panel_reference_line"]
+    assert "panels = FALSE" in files["theme_plot_style.R"]
+
+
 def test_categorical_contrast_on_both_papers():
     for c in CATS:
         assert contrast(c["mark_safe"], "#FFFFFF") >= 3, c["name"]

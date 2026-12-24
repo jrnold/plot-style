@@ -6,8 +6,15 @@ title block, direct labels, one accent colour. Values are in
 
 ## Layout
 
-- No panel border, no axis lines, no ticks. Gridlines on the value axis only
-  (`#CCCCCC`, 0.5 pt / 1 px), never minor gridlines.
+- No panel border, no axis lines, no ticks on a single chart. When a figure has
+  two or more panels side by side, give each one a faint background
+  (`panel_fill`: `#F2F2F2`, dark `#1A1A1A`) so they read as separate plots. The
+  grey lowers contrast, so inside panels draw the null line in
+  `panel_reference_line`, set direct labels in ink rather than the series
+  colour, and prefer categorical positions 1--3. A house preference, not a
+  tested rule.
+- Gridlines on the value axis only (`#CCCCCC`, 0.5 pt / 1 px), never minor
+  gridlines.
 - The zero or null line is drawn under the data in `#949494` (3:1), 1 pt.
 - Title block flush left with the whole figure: headline (1.4×, semibold),
   descriptive subtitle (1.1×), caption and source at the bottom left (0.85×,

@@ -6,6 +6,7 @@
 
 Writes, into --out (default: the skill's assets/themes/):
   plot-style-light.mplstyle, plot-style-dark.mplstyle   matplotlib / plotnine colours and layout
+  plot-style-panels-light.mplstyle, -dark.mplstyle  matplotlib overlay: panel backgrounds for 2+ panels
   plot-style-size-<target>.mplstyle                matplotlib figure size, font sizes, line widths per target
   theme_plot_style.R                               ggplot2 >= 4.0 theme, scales and save helper
   vegalite-light.json, vegalite-dark.json     Vega-Lite config (also Altair, vega-embed)
@@ -217,6 +218,18 @@ def mplstyle(tokens: dict, mode: str) -> str:
     return "\n".join(lines)
 
 
+def panels_style(tokens: dict, mode: str) -> str:
+    """Overlay for figures with two or more side-by-side panels."""
+    return "\n".join(
+        [
+            f"# {HEADER}",
+            f"# plot-style panel backgrounds, {mode}. Load after plot-style-{mode}.mplstyle, only for 2+ panels.",
+            f"axes.facecolor: {mpl_hex(tokens['color'][mode]['panel_fill'])}",
+            "",
+        ]
+    )
+
+
 def target_scale(tokens: dict, target: dict) -> tuple[float, float, float, float]:
     """(width_in, height_in, base_pt, savefig_dpi) for a target."""
     base_key = target["base"]
@@ -314,7 +327,7 @@ plot_style_text_colors <- function(mode = c("light", "dark")) {{
 }}
 
 theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_family = plot_style_tokens$family,
-                        grid = c("y", "x", "both", "none")) {{
+                        grid = c("y", "x", "both", "none"), panels = FALSE) {{
   mode <- match.arg(mode)
   grid <- match.arg(grid)
   tk <- plot_style_tokens[[mode]]
@@ -347,6 +360,13 @@ theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_fami
       palette.colour.discrete = pal,
       palette.fill.discrete = pal
     )
+  # Two or more side-by-side panels (facets, patchwork): a faint background behind each
+  if (panels) {{
+    th <- th + ggplot2::theme(
+      panel.background = ggplot2::element_rect(fill = tk$panel_fill, colour = NA),
+      panel.spacing = ggplot2::unit(1.5 * base_size, "pt")
+    )
+  }}
   switch(grid,
     y = th + ggplot2::theme(panel.grid.major.x = ggplot2::element_blank()),
     x = th + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank()),
@@ -364,9 +384,11 @@ scale_fill_plot_style <- function(mode = c("light", "dark"), ...) {{
 }}
 
 # Zero / null reference line, drawn under the data: add it before the data layers.
-plot_style_null_line <- function(value = 0, axis = c("y", "x"), mode = c("light", "dark")) {{
+# Use panels = TRUE with theme_plot_style(panels = TRUE): the line is darker on the panel fill.
+plot_style_null_line <- function(value = 0, axis = c("y", "x"), mode = c("light", "dark"), panels = FALSE) {{
   axis <- match.arg(axis)
-  colour <- plot_style_tokens[[match.arg(mode)]]$reference_line
+  tk <- plot_style_tokens[[match.arg(mode)]]
+  colour <- if (panels) tk$panel_reference_line else tk$reference_line
   lw <- {ln["reference_line"]["pt"]} / ggplot2::.pt
   if (axis == "y") ggplot2::geom_hline(yintercept = value, colour = colour, linewidth = lw)
   else ggplot2::geom_vline(xintercept = value, colour = colour, linewidth = lw)
@@ -453,6 +475,10 @@ def vegalite(tokens: dict, mode: str) -> str:
             "strokeWidth": tokens["line"]["reference_line"]["px"],
         },
         "text": {"color": c["ink"], "fontSize": base},
+        # For two or more side-by-side panels, set config.view.fill to panel_fill (palette.json)
+        # and give each zero / null rule "style": "panel-null". A named view style can't carry the
+        # fill: Vega-Lite ignores view.style on layered panels.
+        "style": {"panel-null": {"color": c["panel_reference_line"]}},
     }
     return json.dumps({"config": cfg}, indent=2) + "\n"
 
@@ -460,6 +486,8 @@ def vegalite(tokens: dict, mode: str) -> str:
 def build(tokens: dict) -> dict[str, str]:
     validate_tokens(tokens)
     files = {f"plot-style-{m}.mplstyle": mplstyle(tokens, m) for m in ("light", "dark")}
+    for m in ("light", "dark"):
+        files[f"plot-style-panels-{m}.mplstyle"] = panels_style(tokens, m)
     for name, target in tokens["targets"].items():
         files[f"plot-style-size-{name}.mplstyle"] = size_style(tokens, name, target)
     files["theme_plot_style.R"] = ggplot_theme(tokens)
