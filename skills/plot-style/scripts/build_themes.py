@@ -91,7 +91,19 @@ def validate_tokens(tokens: dict) -> None:
     for i, c in enumerate(col.get("categorical", [])):
         for k in ("base", "dark", "text_safe", "dark_text_safe"):
             colour(f"color.categorical[{i}].{k}", c.get(k))
-    text("color.sequential.default", col.get("sequential", {}).get("default"))
+    for kind in ("sequential", "diverging"):
+        for k, v in (col.get(kind) or {}).items():
+            text(f"color.{kind}.{k}", v)
+        text(f"color.{kind}.default", (col.get(kind) or {}).get("default"))
+    text("color.sequential.matplotlib", (col.get("sequential") or {}).get("matplotlib"))
+    for name, ramp in (col.get("ramps") or {}).items():
+        if not NAME.fullmatch(str(name)):
+            errors.append(f"color.ramps: invalid key {name!r}")
+        if not (isinstance(ramp, list) and len(ramp) >= 2):
+            errors.append(f"color.ramps.{name}: expected a list of two or more colours")
+            continue
+        for i, h in enumerate(ramp):
+            colour(f"color.ramps.{name}[{i}]", h)
     font = tokens.get("font", {})
     text("font.family", font.get("family"))
     for i, f in enumerate(font.get("fallback", [])):
@@ -149,6 +161,8 @@ def palette_json(tokens: dict) -> str:
             "control_text": roles["control_text"][mode],
             "accent": roles["accent"],
             "accent_2": roles["accent_2"],
+            "sequential": ramp(tokens, "sequential", mode),
+            "diverging": ramp(tokens, "diverging", mode),
         }
     out["interval_widths"] = tokens["uncertainty"]["interval_widths"]
     return json.dumps(out, indent=2) + "\n"
@@ -212,10 +226,26 @@ def mplstyle(tokens: dict, mode: str) -> str:
         f"patch.edgecolor: {mpl_hex(c['paper'])}",
         "scatter.edgecolors: face",
         "errorbar.capsize: 0",
-        f"image.cmap: {tokens['color']['sequential']['default']}",
+        f"image.cmap: {tokens['color']['sequential']['matplotlib']}",
         "",
     ]
     return "\n".join(lines)
+
+
+def ramp(tokens: dict, kind: str, mode: str, role: str = "default") -> list[str] | None:
+    """Colours of the named ramp, low to high; None if it names a scheme built into the library.
+
+    Sequential ramps are reversed on dark paper, so low values stay closest to the paper.
+    """
+    colours = (tokens["color"].get("ramps") or {}).get(tokens["color"][kind].get(role))
+    if colours and kind == "sequential" and mode == "dark":
+        return colours[::-1]
+    return colours
+
+
+def vega_ramp(tokens: dict, kind: str, mode: str, role: str = "default") -> list[str] | dict:
+    name = tokens["color"][kind].get(role) or tokens["color"][kind]["default"]
+    return ramp(tokens, kind, mode, role) or {"scheme": name.lower()}
 
 
 def panels_style(tokens: dict, mode: str) -> str:
@@ -279,6 +309,12 @@ def r_list(d: dict) -> str:
     return "list(" + ", ".join(f"{k} = {r_str(v)}" for k, v in d.items()) + ")"
 
 
+def r_ramps(tokens: dict, kind: str) -> str:
+    """light = c(...), dark = c(...); empty when the default is a library scheme, not a ramp."""
+    ramps = {m: ramp(tokens, kind, m) for m in ("light", "dark")}
+    return ", ".join(f"{m} = {r_vec(r)}" for m, r in ramps.items() if r)
+
+
 def ggplot_theme(tokens: dict) -> str:
     col = tokens["color"]
     targets = {}
@@ -306,6 +342,8 @@ plot_style_tokens <- list(
     light = {r_vec(text_colors(tokens, "light"))},
     dark = {r_vec(text_colors(tokens, "dark"))}
   ),
+  sequential = list({r_ramps(tokens, "sequential")}),
+  diverging = list({r_ramps(tokens, "diverging")}),
   control = {r_str(col["roles"]["control"])},
   control_text = {r_list(col["roles"]["control_text"])},
   accent = {r_str(col["roles"]["accent"])},
@@ -360,6 +398,12 @@ theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_fami
       palette.colour.discrete = pal,
       palette.fill.discrete = pal
     )
+  # Continuous scales: the sequential ramp. For a diverging scale add
+  # scale_fill_gradientn(colours = plot_style_tokens$diverging[[mode]], limits = c(-m, m)).
+  seq_pal <- plot_style_tokens$sequential[[mode]]
+  if (!is.null(seq_pal)) {{
+    th <- th + ggplot2::theme(palette.colour.continuous = seq_pal, palette.fill.continuous = seq_pal)
+  }}
   # Two or more side-by-side panels (facets, patchwork): a faint background behind each
   if (panels) {{
     th <- th + ggplot2::theme(
@@ -462,10 +506,10 @@ def vegalite(tokens: dict, mode: str) -> str:
         },
         "range": {
             "category": categorical(tokens, mode),
-            "ordinal": {"scheme": "blues"},
-            "ramp": {"scheme": tokens["color"]["sequential"]["default"]},
-            "heatmap": {"scheme": tokens["color"]["sequential"]["default"]},
-            "diverging": {"scheme": "redblue"},
+            "ordinal": vega_ramp(tokens, "sequential", mode, "few_ordered_classes"),
+            "ramp": vega_ramp(tokens, "sequential", mode),
+            "heatmap": vega_ramp(tokens, "sequential", mode),
+            "diverging": vega_ramp(tokens, "diverging", mode),
         },
         "mark": {"color": tokens["color"]["roles"]["accent"]},
         "line": {"strokeWidth": 2, "strokeCap": "round"},

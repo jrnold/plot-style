@@ -2,6 +2,7 @@
 
 import itertools
 import json
+import statistics
 import sys
 import warnings
 from pathlib import Path
@@ -71,7 +72,7 @@ def test_panel_fill_is_faint_and_keeps_contrast(mode):
     assert contrast(c["panel_reference_line"], fill) >= 3
     for key in ("ink", "ink_secondary"):
         assert contrast(c[key], fill) >= 4.5, key
-    for cat in CATS[:3]:
+    for cat in CATS:
         assert contrast(cat["mark_safe" if mode == "light" else "dark"], fill) >= 3, cat["name"]
 
 
@@ -93,8 +94,8 @@ def test_categorical_contrast_on_both_papers():
         assert contrast(c["text_safe"], "#FFFFFF") >= 4.5, c["name"]
         assert contrast(c["dark"], COL["dark"]["paper"]) >= 3, c["name"]
         assert contrast(c["dark_text_safe"], COL["dark"]["paper"]) >= 4.5, c["name"]
-    # positions 1-3 are usable as marks on white without a mark-safe swap
-    for c in CATS[:3]:
+    # positions 1-4 are usable as marks on white without a mark-safe swap
+    for c in CATS[:4]:
         assert contrast(c["base"], "#FFFFFF") >= 3, c["name"]
 
 
@@ -111,8 +112,6 @@ def test_light_lightness_ceiling():
     # (Smart & Szafir 2019, reanalysed by Petroff 2021)
     for c in CATS:
         assert cielab_lightness(c["base"]) <= 85, c["name"]
-    for c in COL["highlight_only"]:
-        assert cielab_lightness(c["base"]) > 85, c["name"]  # why yellow is highlight-only
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
@@ -134,7 +133,42 @@ def test_advisory_lightness_band_and_chroma(mode):
 
 
 def test_good_bad_is_not_red_green():
-    assert COL["roles"]["good_bad"] == ["#0072B2", "#D55E00"]
+    assert COL["roles"]["good_bad"] == [CATS[0]["base"], CATS[1]["base"]]
+    assert [c["name"] for c in CATS[:2]] == ["blue", "red"]
+
+
+def test_blue_and_green_are_not_both_in_the_first_three():
+    # they are indistinguishable under tritanopia (PAL-1 known exception)
+    assert [c["name"] for c in CATS].index("green") >= 3
+
+
+@pytest.mark.parametrize("name", ["iridescent", "ylorbr"])
+def test_sequential_ramps_are_monotone_and_even(name):
+    lightness = [cielab_lightness(h) for h in COL["ramps"][name]]
+    steps = [a - b for a, b in itertools.pairwise(lightness)]
+    assert all(s > 0 for s in steps)
+    assert statistics.stdev(steps) < 5  # PAL-2
+
+
+def test_default_diverging_ramp_is_symmetric_with_neutral_midpoint():
+    ramp = COL["ramps"][COL["diverging"]["default"]]
+    mid = len(ramp) // 2
+    assert ok_chroma(ramp[mid]) < 0.01
+    for i in range(mid):
+        assert abs(cielab_lightness(ramp[i]) - cielab_lightness(ramp[-1 - i])) < 5
+
+
+def test_ramps_reach_every_stack_and_scheme_names_still_work():
+    files = bt.build({**TOKENS, "_sources": ["plugin"]})
+    seq = COL["ramps"]["iridescent"]
+    for mode, want in (("light", seq), ("dark", seq[::-1])):
+        assert json.loads(files["palette.json"])[mode]["sequential"] == want
+        assert json.loads(files[f"vegalite-{mode}.json"])["config"]["range"]["ramp"] == want
+        assert bt.r_vec(want) in files["theme_plot_style.R"]
+    color = {**COL, "sequential": {**COL["sequential"], "default": "viridis"}}
+    files = bt.build({**TOKENS, "color": color, "_sources": ["plugin"]})
+    rng = json.loads(files["vegalite-light.json"])["config"]["range"]
+    assert rng["ramp"] == {"scheme": "viridis"}
 
 
 def test_committed_themes_are_up_to_date(tmp_path, monkeypatch):
@@ -151,16 +185,16 @@ def test_generated_files_reflect_tokens():
     light = files["plot-style-light.mplstyle"]
     assert (
         "axes.prop_cycle: cycler('color', "
-        "['0072B2', 'D55E00', '009E73', 'CC79A7', '56B4E9', 'E69F00'])" in light
+        "['4477AA', 'EE6677', 'AA3377', '228833', 'CCBB44', '66CCEE'])" in light
     )
     assert (
         "#" not in light.split("\n", 2)[2]
     )  # '#' starts a comment in mplstyle; only header lines use it
     vl = json.loads(files["vegalite-dark.json"])["config"]
     assert vl["background"] == "#121212"
-    assert vl["range"]["category"][3] == "#C2709E"
+    assert vl["range"]["category"][2] == "#AD397B"
     pal = json.loads(files["palette.json"])
-    assert pal["dark"]["text"][0] == "#2484C6"
+    assert pal["dark"]["text"][0] == "#5886B3"
     assert 'control_text = list(light = "#767676", dark = "#7F7F7F")' in files["theme_plot_style.R"]
 
 
@@ -190,6 +224,8 @@ def test_mplstyles_load_in_matplotlib():
         ({"font": {"fallback": ["Arial\nsavefig.directory: /tmp"]}}, "font.fallback"),
         ({"color": {"light": {"paper": "#FFF\naxes.facecolor: red"}}}, "color.light.paper"),
         ({"color": {"roles": {"control": "red"}}}, "color.roles.control"),
+        ({"color": {"ramps": {"iridescent": ["#FFFFFF", 'x"); system("id']}}}, "color.ramps"),
+        ({"color": {"diverging": {"default": 'x"); system("id'}}}, "color.diverging.default"),
         ({"color": {"light": {'x = 1; system("id"); y': "#FFFFFF"}}}, "invalid key"),
         ({"type_scale": {"title": {"ratio": "1.4); system('id'"}}}, "type_scale.title.ratio"),
         (

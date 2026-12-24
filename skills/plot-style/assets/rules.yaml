@@ -98,10 +98,10 @@ rules:
   check: semi
 - id: COL-2
   group: COL
-  rule: Categorical palette passes PAL-1; default sequence is Okabe-Ito positions 1–6 (no yellow); 7+
-    categories go to facets, highlight or "Other"; never more than 8 hues
-  basis: 'Szafir [E]; bundled-validator run (round 2) [E: computed]; yellow excluded by the PAL-1
-    L* ceiling (L* 89) [E]; count limit [C/U]'
+  rule: Categorical palette passes PAL-1; default sequence is Paul Tol's bright
+    scheme (blue, red, purple, green, yellow, cyan); 7+ categories go to facets, highlight or "Other"; never more than 8 hues
+  basis: 'Szafir [E]; PAL-1 checks computed for this order, with one
+    exception recorded in PAL-1 [E: computed]; choice of scheme is a house preference [U]; count limit [C/U]'
   grade:
   - E
   - C
@@ -141,7 +141,8 @@ rules:
   check: auto
 - id: COL-6
   group: COL
-  rule: Sequential default viridis/cividis-family; rainbow only with written justification
+  rule: Sequential default is a ramp with evenly changing lightness (Tol iridescent; viridis and cividis also
+    pass); rainbow only with written justification
   basis: Crameri; Nuñez [E]; Reda contests [U]
   grade:
   - E
@@ -389,7 +390,9 @@ rules:
     protan and tritan simulation; ≤10 colours); the `dataviz` validator design''s separation checks (OKLab,
     Machado 2009; adjacent ΔE ≥ 8, 6–8 only with direct labels; normal-vision ΔE ≥ 15); contrast by role
     (marks ≥ 3:1, text ≥ 4.5:1); and, on light paper, fill and point colours at CIELAB L* ≤ 85. The
-    validator''s OKLab lightness band (0.43–0.77 light, 0.48–0.67 dark) and chroma floor (≥ 0.10) only warn'
+    validator''s OKLab lightness band (0.43–0.77 light, 0.48–0.67 dark) and chroma floor (≥ 0.10) only warn.
+    Known exception: blue and green in the default palette fail under tritan simulation (ΔE2000 1.6), so
+    that pair always needs labels or shapes'
   basis: 'L* ceiling: Smart & Szafir 2019, reanalysed by Petroff 2021 (shape judgements slow above L* 84.6
     for 0.25° markers on white; accuracy falls above L* 92) [E]; Color Buddy [O]; separation thresholds,
     band and chroma floor are in-house, unreferenced [U]; no study found for a lower lightness bound or a
@@ -404,8 +407,7 @@ rules:
 - id: PAL-2
   group: PAL
   rule: 'Ramps and dark mode: sequential tokens have monotone L* with step SD < 5; diverging ramps are
-    symmetric with a neutral midpoint; dark-mode tokens are separately chosen and validated (reddish purple
-    needs a darker variant)'
+    symmetric with a neutral midpoint; dark-mode tokens are separately chosen and validated (purple needs a lighter variant)'
   basis: Color Buddy (Bujack et al.) [O]; Schloss 2019 [E]
   grade:
   - E

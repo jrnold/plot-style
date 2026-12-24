@@ -155,7 +155,7 @@ def test_tokens_deep_merge(project):
     )
     tokens = r.resolve_tokens(project / "repo")
     assert tokens["color"]["roles"]["control"] == "#666666"
-    assert tokens["color"]["roles"]["accent"] == "#0072B2"  # untouched sibling kept
+    assert tokens["color"]["roles"]["accent"] == "#4477AA"  # untouched sibling kept
     assert tokens["uncertainty"]["interval_widths"] == [0.5, 0.95]
     assert tokens["_sources"][0] == "plugin"
     assert tokens["_sources"][1].startswith("project")

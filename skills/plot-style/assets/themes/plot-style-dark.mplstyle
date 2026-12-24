@@ -22,7 +22,7 @@ axes.grid: True
 axes.grid.axis: y
 axes.grid.which: major
 axes.axisbelow: True
-axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '009E73', 'C2709E', '56B4E9', 'E69F00'])
+axes.prop_cycle: cycler('color', ['4477AA', 'EE6677', 'AD397B', '228833', 'CCBB44', '66CCEE'])
 axes.unicode_minus: True
 axes.formatter.useoffset: False
 grid.color: 2E2E2E
@@ -44,4 +44,4 @@ patch.linewidth: 0
 patch.edgecolor: 121212
 scatter.edgecolors: face
 errorbar.capsize: 0
-image.cmap: viridis
+image.cmap: YlOrBr

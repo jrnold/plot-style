@@ -55,28 +55,88 @@
     },
     "range": {
       "category": [
-        "#0072B2",
-        "#D55E00",
-        "#009E73",
-        "#CC79A7",
-        "#56B4E9",
-        "#E69F00"
+        "#4477AA",
+        "#EE6677",
+        "#AA3377",
+        "#228833",
+        "#CCBB44",
+        "#66CCEE"
       ],
-      "ordinal": {
-        "scheme": "blues"
-      },
-      "ramp": {
-        "scheme": "viridis"
-      },
-      "heatmap": {
-        "scheme": "viridis"
-      },
-      "diverging": {
-        "scheme": "redblue"
-      }
+      "ordinal": [
+        "#FFFFE5",
+        "#FFF7BC",
+        "#FEE391",
+        "#FEC44F",
+        "#FB9A29",
+        "#EC7014",
+        "#CC4C02",
+        "#993404",
+        "#662506"
+      ],
+      "ramp": [
+        "#FEFBE9",
+        "#FCF7D5",
+        "#F5F3C1",
+        "#EAF0B5",
+        "#DDECBF",
+        "#D0E7CA",
+        "#C2E3D2",
+        "#B5DDD8",
+        "#A8D8DC",
+        "#9BD2E1",
+        "#8DCBE4",
+        "#81C4E7",
+        "#7BBCE7",
+        "#7EB2E4",
+        "#88A5DD",
+        "#9398D2",
+        "#9B8AC4",
+        "#9D7DB2",
+        "#9A709E",
+        "#906388",
+        "#805770",
+        "#684957",
+        "#46353A"
+      ],
+      "heatmap": [
+        "#FEFBE9",
+        "#FCF7D5",
+        "#F5F3C1",
+        "#EAF0B5",
+        "#DDECBF",
+        "#D0E7CA",
+        "#C2E3D2",
+        "#B5DDD8",
+        "#A8D8DC",
+        "#9BD2E1",
+        "#8DCBE4",
+        "#81C4E7",
+        "#7BBCE7",
+        "#7EB2E4",
+        "#88A5DD",
+        "#9398D2",
+        "#9B8AC4",
+        "#9D7DB2",
+        "#9A709E",
+        "#906388",
+        "#805770",
+        "#684957",
+        "#46353A"
+      ],
+      "diverging": [
+        "#2166AC",
+        "#4393C3",
+        "#92C5DE",
+        "#D1E5F0",
+        "#F7F7F7",
+        "#FDDBC7",
+        "#F4A582",
+        "#D6604D",
+        "#B2182B"
+      ]
     },
     "mark": {
-      "color": "#0072B2"
+      "color": "#4477AA"
     },
     "line": {
       "strokeWidth": 2,

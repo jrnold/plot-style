@@ -18,7 +18,7 @@ color:
     panel_fill: "#F2F2F2"     # behind each of two or more side-by-side panels; gridline 1.4:1 on it
     panel_reference_line: "#8A8A8A"  # 3.1:1 on panel_fill, where reference_line is only 2.7:1
   dark:
-    paper: "#121212"          # keep at or below #1E1E1E (Okabe blue >= 3:1)
+    paper: "#121212"          # keep at or below #1E1E1E (categorical blue and purple >= 3:1)
     ink: "#E6E6E6"            # 15.0:1
     ink_secondary: "#A6A6A6"  # 7.7:1
     gridline: "#2E2E2E"       # 1.4:1
@@ -30,27 +30,35 @@ color:
   roles:
     control: "#767676"        # control / baseline arm; 4.5:1 on white, 4.1:1 on dark
     control_text: { light: "#767676", dark: "#7F7F7F" }  # labels: 4.5:1 / 4.7:1
-    accent: "#0072B2"         # single-message highlight
-    accent_2: "#D55E00"       # second accent
-    good_bad: [ "#0072B2", "#D55E00" ]  # never red-green
+    accent: "#4477AA"         # single-message highlight
+    accent_2: "#EE6677"       # second accent
+    good_bad: [ "#4477AA", "#EE6677" ]  # never red-green
   categorical:
-    # Okabe-Ito positions 1-6 (no yellow). Positions 4-6 need direct labels (COL-3/COL-4).
-    # base: fills and points on light paper. dark: on dark paper (reddish purple is lowered to
-    # OKLab L 0.65 for the dark lightness band; sky blue and orange keep their base values,
-    # because darkening them brings orange within dE 8 of vermillion).
-    # mark_safe: >= 3:1 on white for thin lines. text_safe: >= 4.5:1 on white for labels.
-    # dark_text_safe: >= 4.5:1 on dark paper for labels (only blue needs lightening).
-    - { name: blue,           base: "#0072B2", dark: "#0072B2", mark_safe: "#0072B2", text_safe: "#0072B2", dark_text_safe: "#2484C6" }
-    - { name: vermillion,     base: "#D55E00", dark: "#D55E00", mark_safe: "#D55E00", text_safe: "#C35602", dark_text_safe: "#D55E00" }
-    - { name: bluish_green,   base: "#009E73", dark: "#009E73", mark_safe: "#009E73", text_safe: "#008762", dark_text_safe: "#009E73" }
-    - { name: reddish_purple, base: "#CC79A7", dark: "#C2709E", mark_safe: "#CC79A7", text_safe: "#AD5A89", dark_text_safe: "#C2709E" }
-    - { name: sky_blue,       base: "#56B4E9", dark: "#56B4E9", mark_safe: "#329ED2", text_safe: "#057EAD", dark_text_safe: "#56B4E9" }
-    - { name: orange,         base: "#E69F00", dark: "#E69F00", mark_safe: "#C68806", text_safe: "#9D6C06", dark_text_safe: "#E69F00" }
+    # Paul Tol's "bright" scheme (https://sronpersonalpages.nl/~pault/), without its grey. Order is
+    # ours, not Tol's: purple and green come before yellow and cyan, which are below 2:1 on white,
+    # and purple before green because blue and green look alike under tritanopia. Positions 4-6
+    # need direct labels or shapes (COL-3/COL-4).
+    # base: fills and points on light paper. dark: on dark paper (only purple is lightened, to
+    # stay >= 3:1 on panel_fill). mark_safe: >= 3:1 on white and on panel_fill for thin lines.
+    # text_safe: >= 4.5:1 on white for labels. dark_text_safe: >= 4.5:1 on dark paper.
+    - { name: blue,   base: "#4477AA", dark: "#4477AA", mark_safe: "#4477AA", text_safe: "#4477AA", dark_text_safe: "#5886B3" }
+    - { name: red,    base: "#EE6677", dark: "#EE6677", mark_safe: "#E26171", text_safe: "#C05260", dark_text_safe: "#EE6677" }
+    - { name: purple, base: "#AA3377", dark: "#AD397B", mark_safe: "#AA3377", text_safe: "#AA3377", dark_text_safe: "#BE6497" }
+    - { name: green,  base: "#228833", dark: "#228833", mark_safe: "#228833", text_safe: "#228833", dark_text_safe: "#379447" }
+    - { name: yellow, base: "#CCBB44", dark: "#CCBB44", mark_safe: "#998C33", text_safe: "#82772B", dark_text_safe: "#CCBB44" }
+    - { name: cyan,   base: "#66CCEE", dark: "#66CCEE", mark_safe: "#4B95AE", text_safe: "#3F7E94", dark_text_safe: "#66CCEE" }
   categorical_max: 6          # 7+ categories: facets, highlight, or "Other" (COL-2)
-  highlight_only:
-    - { name: yellow, base: "#F0E442", mark_safe: "#A09709", text_safe: "#807900" }  # dark paper or outlined only
-  sequential: { default: viridis, cvd_priority: cividis, few_ordered_classes: Blues }
-  diverging: { default: RdBu, alternative: vik }   # midpoint at the null only
+  # Each default names a ramp below or, in a project override, a scheme built into the plotting
+  # library. matplotlib: style files can only name built-in colormaps, so image.cmap uses the
+  # ColorBrewer YlOrBr that Tol's version adapts.
+  sequential: { default: iridescent, few_ordered_classes: ylorbr, matplotlib: YlOrBr }
+  diverging: { default: burd, alternative: sunset }   # midpoint at the null only
+  # Tol's ramps, low to high. Sequential ramps run light to dark and are reversed on dark paper.
+  ramps:
+    iridescent: [ "#FEFBE9", "#FCF7D5", "#F5F3C1", "#EAF0B5", "#DDECBF", "#D0E7CA", "#C2E3D2", "#B5DDD8", "#A8D8DC", "#9BD2E1", "#8DCBE4", "#81C4E7", "#7BBCE7", "#7EB2E4", "#88A5DD", "#9398D2", "#9B8AC4", "#9D7DB2", "#9A709E", "#906388", "#805770", "#684957", "#46353A" ]
+    ylorbr: [ "#FFFFE5", "#FFF7BC", "#FEE391", "#FEC44F", "#FB9A29", "#EC7014", "#CC4C02", "#993404", "#662506" ]
+    burd: [ "#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B" ]
+    sunset: [ "#364B9A", "#4A7BB7", "#6EA6CD", "#98CAE1", "#C2E4EF", "#EAECCC", "#FEDA8B", "#FDB366", "#F67E4B", "#DD3D2D", "#A50026" ]
 
 font:
   family: "IBM Plex Sans"
