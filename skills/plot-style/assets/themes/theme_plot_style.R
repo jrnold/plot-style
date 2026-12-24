@@ -4,8 +4,8 @@
 #   plot_style_save(p, "fig.png", target = "doc_full")
 
 plot_style_tokens <- list(
-  light = list(paper = "#FFFFFF", ink = "#222222", ink_secondary = "#595959", gridline = "#CCCCCC", reference_line = "#949494", tick = "#D9D9D9", context = "#B3B3B3"),
-  dark = list(paper = "#121212", ink = "#E6E6E6", ink_secondary = "#A6A6A6", gridline = "#2E2E2E", reference_line = "#6B6B6B", tick = "#3A3A3A", context = "#4A4A4A"),
+  light = list(paper = "#FFFFFF", ink = "#222222", ink_secondary = "#595959", gridline = "#CCCCCC", reference_line = "#949494", tick = "#D9D9D9", context = "#B3B3B3", panel_fill = "#F2F2F2", panel_reference_line = "#8A8A8A"),
+  dark = list(paper = "#121212", ink = "#E6E6E6", ink_secondary = "#A6A6A6", gridline = "#2E2E2E", reference_line = "#6B6B6B", tick = "#3A3A3A", context = "#4A4A4A", panel_fill = "#1A1A1A", panel_reference_line = "#6B6B6B"),
   categorical = list(
     light = c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9", "#E69F00"),
     dark = c("#0072B2", "#D55E00", "#009E73", "#C2709E", "#56B4E9", "#E69F00")
@@ -41,7 +41,7 @@ plot_style_text_colors <- function(mode = c("light", "dark")) {
 }
 
 theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_family = plot_style_tokens$family,
-                        grid = c("y", "x", "both", "none")) {
+                        grid = c("y", "x", "both", "none"), panels = FALSE) {
   mode <- match.arg(mode)
   grid <- match.arg(grid)
   tk <- plot_style_tokens[[mode]]
@@ -74,6 +74,13 @@ theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_fami
       palette.colour.discrete = pal,
       palette.fill.discrete = pal
     )
+  # Two or more side-by-side panels (facets, patchwork): a faint background behind each
+  if (panels) {
+    th <- th + ggplot2::theme(
+      panel.background = ggplot2::element_rect(fill = tk$panel_fill, colour = NA),
+      panel.spacing = ggplot2::unit(1.5 * base_size, "pt")
+    )
+  }
   switch(grid,
     y = th + ggplot2::theme(panel.grid.major.x = ggplot2::element_blank()),
     x = th + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank()),
@@ -91,9 +98,11 @@ scale_fill_plot_style <- function(mode = c("light", "dark"), ...) {
 }
 
 # Zero / null reference line, drawn under the data: add it before the data layers.
-plot_style_null_line <- function(value = 0, axis = c("y", "x"), mode = c("light", "dark")) {
+# Use panels = TRUE with theme_plot_style(panels = TRUE): the line is darker on the panel fill.
+plot_style_null_line <- function(value = 0, axis = c("y", "x"), mode = c("light", "dark"), panels = FALSE) {
   axis <- match.arg(axis)
-  colour <- plot_style_tokens[[match.arg(mode)]]$reference_line
+  tk <- plot_style_tokens[[match.arg(mode)]]
+  colour <- if (panels) tk$panel_reference_line else tk$reference_line
   lw <- 1 / ggplot2::.pt
   if (axis == "y") ggplot2::geom_hline(yintercept = value, colour = colour, linewidth = lw)
   else ggplot2::geom_vline(xintercept = value, colour = colour, linewidth = lw)

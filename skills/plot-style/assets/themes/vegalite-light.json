@@ -94,6 +94,11 @@
     "text": {
       "color": "#222222",
       "fontSize": 14
+    },
+    "style": {
+      "panel-null": {
+        "color": "#8A8A8A"
+      }
     }
   }
 }

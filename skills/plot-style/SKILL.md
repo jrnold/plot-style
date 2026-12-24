@@ -60,6 +60,14 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/` and run with
    | Vega-Lite / Altair    | `"config"` from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/vegalite-light.json` (or `-dark`); Altair: `chart.configure(**config)`                                                                                                                                                        |
    | Anything else         | Colours from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/palette.json`                                                                                                                                                                                                                    |
 
+   Two or more panels side by side each get a faint background; a single chart
+   doesn't. matplotlib: also load `plot-style-panels-light.mplstyle` after the
+   light style (or `-dark`). ggplot2: `theme_plot_style(panels = TRUE)` and
+   `plot_style_null_line(panels = TRUE)`. Vega-Lite: set `config.view.fill` to
+   `panel_fill` from `palette.json`, and give each null rule
+   `"style": "panel-null"`. Direct labels inside panels use ink, not the series
+   colour.
+
    If the project has `.plot-style/tokens.yaml`, generate its own themes first:
    `uv run "${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/build_themes.py" --out .plot-style/themes`,
    and use those. Worked examples in all three stacks:
