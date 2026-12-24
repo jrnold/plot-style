@@ -60,6 +60,12 @@ Scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/scripts/` and run with
    | Vega-Lite / Altair    | `"config"` from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/vegalite-light.json` (or `-dark`); Altair: `chart.configure(**config)`                                                                                                                                                        |
    | Anything else         | Colours from `${CLAUDE_PLUGIN_ROOT}/skills/plot-style/assets/themes/palette.json`                                                                                                                                                                                                                    |
 
+   Continuous colour: ggplot2 and Vega-Lite use the house ramps by default.
+   matplotlib style files can't hold a custom colormap, so build it from
+   `palette.json`:
+   `LinearSegmentedColormap.from_list("house", palette["light"]["sequential"])`
+   (or `"diverging"`).
+
    Two or more panels side by side each get a faint background; a single chart
    doesn't. matplotlib: also load `plot-style-panels-light.mplstyle` after the
    light style (or `-dark`). ggplot2: `theme_plot_style(panels = TRUE)` and
@@ -92,7 +98,7 @@ Stop and say why before drawing:
 - Dual y-axes → aligned panels or an index (ENC-5).
 - A headline the interval does not support, or causal words for observational
   data (TXT-2).
-- Rainbow/jet on continuous data → viridis or cividis (COL-6).
+- Rainbow/jet on continuous data → the house sequential ramp (COL-6).
 - Two bars from a dichotomized observational exposure → scatter with smoother
   (ENC-8).
 - More than 6 categories in one colour scale → facets, highlight or "Other"

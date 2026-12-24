@@ -7,17 +7,19 @@ plot_style_tokens <- list(
   light = list(paper = "#FFFFFF", ink = "#222222", ink_secondary = "#595959", gridline = "#CCCCCC", reference_line = "#949494", tick = "#D9D9D9", context = "#B3B3B3", panel_fill = "#F2F2F2", panel_reference_line = "#8A8A8A"),
   dark = list(paper = "#121212", ink = "#E6E6E6", ink_secondary = "#A6A6A6", gridline = "#2E2E2E", reference_line = "#6B6B6B", tick = "#3A3A3A", context = "#4A4A4A", panel_fill = "#1A1A1A", panel_reference_line = "#6B6B6B"),
   categorical = list(
-    light = c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9", "#E69F00"),
-    dark = c("#0072B2", "#D55E00", "#009E73", "#C2709E", "#56B4E9", "#E69F00")
+    light = c("#4477AA", "#EE6677", "#AA3377", "#228833", "#CCBB44", "#66CCEE"),
+    dark = c("#4477AA", "#EE6677", "#AD397B", "#228833", "#CCBB44", "#66CCEE")
   ),
   text = list(
-    light = c("#0072B2", "#C35602", "#008762", "#AD5A89", "#057EAD", "#9D6C06"),
-    dark = c("#2484C6", "#D55E00", "#009E73", "#C2709E", "#56B4E9", "#E69F00")
+    light = c("#4477AA", "#C05260", "#AA3377", "#228833", "#82772B", "#3F7E94"),
+    dark = c("#5886B3", "#EE6677", "#BE6497", "#379447", "#CCBB44", "#66CCEE")
   ),
+  sequential = list(light = c("#FEFBE9", "#FCF7D5", "#F5F3C1", "#EAF0B5", "#DDECBF", "#D0E7CA", "#C2E3D2", "#B5DDD8", "#A8D8DC", "#9BD2E1", "#8DCBE4", "#81C4E7", "#7BBCE7", "#7EB2E4", "#88A5DD", "#9398D2", "#9B8AC4", "#9D7DB2", "#9A709E", "#906388", "#805770", "#684957", "#46353A"), dark = c("#46353A", "#684957", "#805770", "#906388", "#9A709E", "#9D7DB2", "#9B8AC4", "#9398D2", "#88A5DD", "#7EB2E4", "#7BBCE7", "#81C4E7", "#8DCBE4", "#9BD2E1", "#A8D8DC", "#B5DDD8", "#C2E3D2", "#D0E7CA", "#DDECBF", "#EAF0B5", "#F5F3C1", "#FCF7D5", "#FEFBE9")),
+  diverging = list(light = c("#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B"), dark = c("#2166AC", "#4393C3", "#92C5DE", "#D1E5F0", "#F7F7F7", "#FDDBC7", "#F4A582", "#D6604D", "#B2182B")),
   control = "#767676",
   control_text = list(light = "#767676", dark = "#7F7F7F"),
-  accent = "#0072B2",
-  accent_2 = "#D55E00",
+  accent = "#4477AA",
+  accent_2 = "#EE6677",
   family = "IBM Plex Sans",
   interval_widths = c(0.66, 0.95),
   targets = list(
@@ -74,6 +76,12 @@ theme_plot_style <- function(mode = c("light", "dark"), base_size = 9, base_fami
       palette.colour.discrete = pal,
       palette.fill.discrete = pal
     )
+  # Continuous scales: the sequential ramp. For a diverging scale add
+  # scale_fill_gradientn(colours = plot_style_tokens$diverging[[mode]], limits = c(-m, m)).
+  seq_pal <- plot_style_tokens$sequential[[mode]]
+  if (!is.null(seq_pal)) {
+    th <- th + ggplot2::theme(palette.colour.continuous = seq_pal, palette.fill.continuous = seq_pal)
+  }
   # Two or more side-by-side panels (facets, patchwork): a faint background behind each
   if (panels) {
     th <- th + ggplot2::theme(

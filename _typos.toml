@@ -20,7 +20,6 @@ extend-ignore-re = [
 
 [default.extend-words]
 SAMPL = "SAMPL"  # Lang & Altman's statistical reporting guidelines
-# Okabe-Ito's spelling of the colour; also a token name in tokens.yaml
-vermillion = "vermillion"
+vermillion = "vermillion"  # spelling used in override examples and tests
 # p_ser: the series plot in examples/gallery.R
 ser = "ser"

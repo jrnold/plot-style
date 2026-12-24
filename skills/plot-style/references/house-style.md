@@ -11,8 +11,8 @@ title block, direct labels, one accent colour. Values are in
   (`panel_fill`: `#F2F2F2`, dark `#1A1A1A`) so they read as separate plots. The
   grey lowers contrast, so inside panels draw the null line in
   `panel_reference_line`, set direct labels in ink rather than the series
-  colour, and prefer categorical positions 1--3. A house preference, not a
-  tested rule.
+  colour, and use the `mark_safe` red (`#E26171`), yellow and cyan. A house
+  preference, not a tested rule.
 - Gridlines on the value axis only (`#CCCCCC`, 0.5 pt / 1 px), never minor
   gridlines.
 - The zero or null line is drawn under the data in `#949494` (3:1), 1 pt.
@@ -33,24 +33,27 @@ title block, direct labels, one accent colour. Values are in
   | Reference line | `#949494` | `#6B6B6B` | Zero / null line                                   |
   | Context grey   | `#B3B3B3` | `#4A4A4A` | De-emphasised series in highlight designs          |
   | Control        | `#767676` | `#767676` | Control or baseline arm (labels `#7F7F7F` on dark) |
-  | Accent         | `#0072B2` | `#0072B2` | The one series the figure is about                 |
+  | Accent         | `#4477AA` | `#4477AA` | The one series the figure is about                 |
 
-Categorical sequence, in order (Okabe-Ito positions 1--6): blue `#0072B2`,
-vermillion `#D55E00`, bluish green `#009E73`, reddish purple `#CC79A7` (dark
-`#C2709E`), sky blue `#56B4E9`, orange `#E69F00`. At most 6; beyond that, facet,
-highlight or group into "Other". Yellow only as a highlight on dark paper or
-with an outline: at CIELAB L\* 89 it is above the L\* 85 ceiling for marks on
-white (PAL-1).
+Categorical sequence: Paul Tol's "bright" scheme, in this order: blue `#4477AA`,
+red `#EE6677`, purple `#AA3377` (dark `#AD397B`), green `#228833`, yellow
+`#CCBB44`, cyan `#66CCEE`. At most 6; beyond that, facet, highlight or group
+into "Other". The order is ours, not Tol's: yellow and cyan are below 2:1 on
+white, so they come last.
 
-Direct labels use the text-safe colour for their series (≥ 4.5:1): on white,
-vermillion `#C35602`, green `#008762`, purple `#AD5A89`, sky `#057EAD`, orange
-`#9D6C06`; on dark, blue `#2484C6`. Positions 4--6 always need direct labels or
-shapes: sky blue and orange are below 3:1 on white, and purple is the closest
-pair to bluish green under deuteranopia (COL-3, COL-4).
+Blue and green look nearly the same under tritanopia, a rare form of colour
+blindness, which is a known exception to PAL-1. That is why green is fourth.
+Never let blue against green carry the message without labels or shapes.
 
-Sequential: viridis (cividis when red--green CVD matters most; Blues for few
-ordered classes). Diverging: RdBu with the midpoint at the null, only when the
-midpoint means something. Good/bad is blue/vermillion, never red/green.
+Direct labels use the text-safe colour for their series (≥ 4.5:1): on white, red
+`#C05260`, yellow `#82772B`, cyan `#3F7E94`; on dark, blue `#5886B3`, purple
+`#BE6497`, green `#379447`. The rest use their base colour. Positions 4--6
+always need direct labels or shapes (COL-3, COL-4).
+
+Sequential: Tol's iridescent, whose lightness changes evenly; YlOrBr for few
+ordered classes. Both run light to dark, and reversed on dark paper. Diverging:
+Tol's BuRd (blue low, red high) with the midpoint at the null, only when the
+midpoint means something. Good/bad is blue/red, never red/green.
 
 ## Type
 
@@ -78,5 +81,5 @@ when the analysis is Bayesian; the label follows the method.
 ## Dark mode
 
 Generated from the same tokens: swap paper and inks, use the `dark` categorical
-values and `dark_text_safe` label colours. Check sequential maps by eye in dark
-mode; they are not inverted automatically.
+values and `dark_text_safe` label colours. Sequential ramps are reversed in dark
+mode, so low values stay closest to the paper; check maps by eye.
